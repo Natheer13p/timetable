@@ -1,5 +1,5 @@
 /* خدمة العمل دون اتصال — جدول الحصص */
-const CACHE = "tt-v4";
+const CACHE = "tt-v5";
 const SHELL = [
   "./",
   "./index.html",

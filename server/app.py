@@ -20,6 +20,31 @@ from flask import Flask, g, jsonify, make_response, request
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024  # 2 MB is plenty
 
+# The PWA (GitHub Pages) calls this API from another origin, so allow CORS.
+# Admin routes stay protected by X-Admin-Pin (not cookies).
+CORS_HEADERS = {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, X-Admin-Pin, Authorization, If-None-Match",
+    "Access-Control-Max-Age": "86400",
+}
+
+
+@app.before_request
+def _cors_preflight():
+    if request.method == "OPTIONS":
+        resp = make_response("", 204)
+        for key, value in CORS_HEADERS.items():
+            resp.headers[key] = value
+        return resp
+
+
+@app.after_request
+def _cors_headers(resp):
+    for key, value in CORS_HEADERS.items():
+        resp.headers.setdefault(key, value)
+    return resp
+
 DB_PATH = os.environ.get("DB_PATH", os.path.join(os.path.dirname(__file__), "exams.db"))
 ADMIN_PIN = os.environ.get("EXAMS_ADMIN_PIN", "").strip()
 # Iraq is UTC+3 all year (no DST).

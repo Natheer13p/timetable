@@ -99,6 +99,26 @@ class ExamsApiTests(unittest.TestCase):
         r = self.client.get("/api/exams")
         self.assertEqual(r.get_json()["exams"], [])
 
+    def test_cors(self):
+        pre = self.client.options(
+            "/api/exams",
+            headers={
+                "Origin": "https://natheer13p.github.io",
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type, x-admin-pin",
+            },
+        )
+        self.assertEqual(pre.status_code, 204)
+        self.assertEqual(pre.headers.get("Access-Control-Allow-Origin"), "*")
+        self.assertIn("X-Admin-Pin", pre.headers.get("Access-Control-Allow-Headers", ""))
+        self.assertIn("POST", pre.headers.get("Access-Control-Allow-Methods", ""))
+        got = self.client.get("/api/exams", headers={"Origin": "https://natheer13p.github.io"})
+        self.assertEqual(got.headers.get("Access-Control-Allow-Origin"), "*")
+        # preflight for delete ids too
+        pre2 = self.client.options("/api/exams/5")
+        self.assertEqual(pre2.status_code, 204)
+        self.assertIn("DELETE", pre2.headers.get("Access-Control-Allow-Methods", ""))
+
     def test_validation(self):
         bad = self.client.post(
             "/api/exams",
