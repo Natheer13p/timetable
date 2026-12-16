@@ -39,7 +39,7 @@ class MainActivity : Activity() {
         super.onResume()
         try {
             if (::w.isInitialized && w.progress >= 100) {
-                w.evaluateJavascript("window.refreshStatus&&refreshStatus()", null)
+                w.evaluateJavascript("window.refreshStatus&&refreshStatus();window.onAppResume&&onAppResume()", null)
             }
         } catch (_: Exception) {}
     }
@@ -113,6 +113,60 @@ class Bridge(private val a: Activity, private val w: WebView) {
     }
 
     /* ---------- الشبكة والتحديثات ---------- */
+
+    /**
+     * Generic JSON request used by the exams service sync (GET/POST/DELETE).
+     * Calls window.<cb>(status, body). Status 0 means a network error.
+     * GET is kept separate from the existing httpGet so old callers are untouched.
+     */
+    @JavascriptInterface
+    fun httpJson(method: String, url: String, headersJson: String, body: String, cb: String): Boolean {
+        val name = safeCb(cb)
+        val m = method.trim().uppercase()
+        return try {
+            Thread {
+                var status = 0
+                var respBody = ""
+                try {
+                    val c = URL(url).openConnection() as HttpURLConnection
+                    c.requestMethod = m
+                    c.connectTimeout = 12000
+                    c.readTimeout = 20000
+                    c.instanceFollowRedirects = true
+                    c.setRequestProperty("User-Agent", "Timetable/" + appVersionName())
+                    c.setRequestProperty("Accept", "application/json")
+                    c.setRequestProperty("Cache-Control", "no-cache")
+                    try {
+                        val h = JSONObject(headersJson.ifBlank { "{}" })
+                        val keys = h.keys()
+                        while (keys.hasNext()) {
+                            val k = keys.next()
+                            val v = h.optString(k, "")
+                            if (k.isNotBlank() && v.isNotEmpty()) c.setRequestProperty(k, v)
+                        }
+                    } catch (_: Exception) {}
+                    if (m != "GET" && m != "HEAD" && body.isNotEmpty()) {
+                        c.doOutput = true
+                        c.setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                        c.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+                    }
+                    status = c.responseCode
+                    if (status != 304) {
+                        val s = if (status in 200..299) c.inputStream else c.errorStream
+                        respBody = s?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
+                    }
+                    c.disconnect()
+                } catch (e: Exception) {
+                    status = 0
+                    respBody = ""
+                }
+                runJs("window.$name&&window.$name($status, ${JSONObject.quote(respBody)})")
+            }.start()
+            true
+        } catch (e: Exception) {
+            false
+        }
+    }
 
     private fun runJs(code: String) {
         try { w.post { w.evaluateJavascript(code, null) } } catch (_: Exception) {}

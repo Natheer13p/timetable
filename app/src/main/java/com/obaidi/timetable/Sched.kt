@@ -21,14 +21,31 @@ object Sched {
         val a = try { JSONArray(json) } catch (e: Exception) { JSONArray() }
         if (a.length() == 0) return
 
+        // Exam days: dated events replace the regular (undated) events of that date.
+        val skipDates = HashSet<String>()
+        for (i in 0 until a.length()) {
+            val o = a.optJSONObject(i) ?: continue
+            val skip = o.optString("skip", "")
+            if (skip.isNotEmpty()) skipDates.add(skip)
+        }
+        val dayFmt = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+
         val today = Calendar.getInstance()
         for (offset in 0 until DAYS_AHEAD) {
             val day = (today.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, offset) }
             val dIdx = day.get(Calendar.DAY_OF_WEEK) - Calendar.SUNDAY
-            if (dIdx !in 0..4) continue
+            val dateKey = dayFmt.format(day.time)
             for (i in 0 until a.length()) {
                 val o = a.optJSONObject(i) ?: continue
-                if (o.optInt("d", -1) != dIdx) continue
+                if (o.has("skip")) continue
+                val evDate = o.optString("date", "")
+                if (evDate.isNotEmpty()) {
+                    if (evDate != dateKey) continue
+                } else {
+                    if (dIdx !in 0..4) continue
+                    if (skipDates.contains(dateKey)) continue
+                    if (o.optInt("d", -1) != dIdx) continue
+                }
                 val at = o.optInt("at", -1)
                 val text = o.optString("text", "")
                 val kind = o.optString("kind", "start")
