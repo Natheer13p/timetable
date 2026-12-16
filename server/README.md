@@ -35,7 +35,7 @@
 - `DELETE /api/exams/<id>` بهيدر `X-Admin-Pin`.
 
 ## ملاحظات مهمة
-- التطبيق يقرأ الرابط من `EXAMS_BASE_URL` داخل `app/src/main/assets/index.html` (قيمته الحالية `https://CHANGE-ME.up.railway.app` — لا يتصل بأي خادم حتى تضع دومين خدمتك الجديدة).
+- التطبيق يقرأ الرابط من `EXAMS_BASE_URL` داخل `app/src/main/assets/index.html`، وقيمته الحالية هي دومين الخدمة المنشورة: `https://timetable-production-a58ada7c.up.railway.app` (خدمة Railway مستقلة باسم `practical-adaptation`).
 - رمز الإدارة PIN يُكتب في نافذة «امتحان ليوم معين» داخل التطبيق ويُحفظ على الجهاز، ولا يُخزَّن على الخادم كنص.
 - `GET /api/exams` يُرجع فقط امتحانات اليوم وما بعده (بتوقيت العراق UTC+3).
 - إذا كنت تستخدم نسخة PWA المنشورة في مجلد `publish/` فتذكّر تحديث نسخة `index.html` هناك أيضاً.
