@@ -100,6 +100,20 @@ class ExamsApiTests(unittest.TestCase):
         r = self.client.get("/api/exams")
         self.assertEqual(r.get_json()["exams"], [])
 
+    def test_past_exams_are_deleted_automatically(self):
+        self.assertEqual(self._post(date="2000-01-02").status_code, 201)
+        self.assertEqual(self._post(date="2099-03-01").status_code, 201)
+        r = self.client.get("/api/exams")
+        self.assertEqual(len(r.get_json()["exams"]), 1)
+        import sqlite3
+
+        conn = sqlite3.connect(server.DB_PATH)
+        past = conn.execute(
+            "SELECT COUNT(*) FROM exams WHERE date < ?", (server.today_iraq(),)
+        ).fetchone()[0]
+        conn.close()
+        self.assertEqual(past, 0)
+
     def test_cors(self):
         pre = self.client.options(
             "/api/exams",

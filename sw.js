@@ -1,5 +1,5 @@
 ﻿/* ط®ط¯ظ…ط© ط§ظ„ط¹ظ…ظ„ ط¯ظˆظ† ط§طھطµط§ظ„ â€” ط¬ط¯ظˆظ„ ط§ظ„ط­طµطµ */
-const CACHE = "tt-v7";
+const CACHE = "tt-v8";
 const SHELL = [
   "./",
   "./index.html",

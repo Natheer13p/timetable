@@ -527,6 +527,8 @@ var SLOT_COLORS = ["#0ea5e9","#14b8a6","#22c55e","#f59e0b","#ef4444","#06b6d4","
 var K_META="tt_meta", K_PER="tt_periods", K_SCH="tt_schedule", K_TEACH="tt_teachers", K_EXAMS="tt_exams";
 var examsCache = load(K_EXAMS) || {version:"", exams:[], fetchedAt:0};
 if(!examsCache || typeof examsCache!=="object") examsCache = {version:"", exams:[], fetchedAt:0};
+/* الامتحانات المنتهية تُحذف تلقائياً من الذاكرة المحلية */
+examsCache.exams = (examsCache.exams || []).filter(function(e){ return e && e.date >= todayKey(); });
 if(!examsCache.exams || !examsCache.exams.length && !examsCache.version) examsCache.exams = examsCache.exams || [];
 var meta = load(K_META) || {};
 if(!meta.theme) meta.theme = "dark";
@@ -1987,11 +1989,13 @@ window.onExamsHttp = function(status, body){
     try{
       var j = JSON.parse(body);
       if(j && j.exams && typeof j.exams === "object"){
+        var today = todayKey();
+        var incoming = (j.exams || []).filter(function(e){ return e && e.date >= today; });
         var oldIds = {};
         (examsCache.exams || []).forEach(function(e){ if(e && e.id) oldIds[e.id] = 1; });
         var hadVersion = !!examsCache.version;
-        var fresh = (j.exams || []).filter(function(e){ return e && e.id && !oldIds[e.id]; });
-        examsCache = {version: j.version || "", exams: j.exams, fetchedAt: Date.now()};
+        var fresh = incoming.filter(function(e){ return e && e.id && !oldIds[e.id]; });
+        examsCache = {version: j.version || "", exams: incoming, fetchedAt: Date.now()};
         save(K_EXAMS, examsCache);
         if(hadVersion && fresh.length) notifyExamChanges(fresh);
         try{ render(); }catch(e){}
@@ -2012,6 +2016,7 @@ document.addEventListener("visibilitychange", function(){ if(!document.hidden) e
 /* ================== الإدارة: امتحان ليوم معين ================== */
 var admPin = "";
 var admUnlocked = false;
+var admDeleteId = 0;
 var admSelected = {};
 var admForced = {};
 var admDrafts = [];
@@ -2462,6 +2467,7 @@ window.onAdmVerify = function(status, body){
 function admLock(){
   admUnlocked = false;
   admPin = "";
+  admDeleteId = 0;
   admDrafts = [];
   admSelected = {};
   admForced = {};
@@ -2767,10 +2773,22 @@ function admApply(){
   admWrite("POST", base + "/api/exams", body, {type: "apply", count: total});
 }
 function admDelete(id){
-  if(!confirm("حذف امتحان هذا اليوم وإرجاع الجدول لأصله؟")) return;
   var base = examsBase();
   if(!base){ toast("خدمة الامتحانات غير مضبوطة"); return; }
   if(!admPin){ toast("أدخل رمز الإدارة أولاً"); openAdmin(); return; }
+  admDeleteId = id;
+  admRenderList();
+}
+function admDeleteCancel(){
+  admDeleteId = 0;
+  admRenderList();
+}
+function admDeleteConfirm(id){
+  var base = examsBase();
+  if(!base){ toast("خدمة الامتحانات غير مضبوطة"); return; }
+  if(!admPin){ toast("أدخل رمز الإدارة أولاً"); openAdmin(); return; }
+  admDeleteId = 0;
+  admRenderList();
   admWrite("DELETE", base + "/api/exams/" + encodeURIComponent(id), "", {type: "delete", id: id});
 }
 function admWrite(method, url, body, pending){
@@ -2824,6 +2842,7 @@ window.onAdmWrite = function(status, body){
       if(j && j.version) examsCache.version = j.version;
       examsCache.fetchedAt = Date.now();
       save(K_EXAMS, examsCache);
+      admDeleteId = 0;
       toast("تم حذف الامتحان وإرجاع الجدول الأصلي ✓");
       admPlan = null; admForced = {}; admLastKey = "";
       admRenderPreview();
@@ -2854,7 +2873,12 @@ function admRenderList(){
   var box = document.getElementById("adm-list");
   if(!box) return;
   var today = todayKey();
-  var list = (examsCache.exams || []).filter(function(e){ return e && e.date >= today; })
+  var all = (examsCache.exams || []).filter(function(e){ return e && e.date >= today; });
+  if(all.length !== (examsCache.exams || []).length){
+    examsCache.exams = all;
+    save(K_EXAMS, examsCache);
+  }
+  var list = all
     .sort(function(a,b){ return a.date === b.date ? ((a.period||0)-(b.period||0)) : (a.date < b.date ? -1 : 1); });
   if(!list.length){
     box.innerHTML = '<div class="hint">لا توجد امتحانات نشطة محفوظة.</div>';
@@ -2865,11 +2889,19 @@ function admRenderList(){
     var d = dayIdxOfDate(e.date);
     var dname = (d >= 0 && d < 5) ? DAYS[d] : "";
     var cls = (e.class_names || []).join("، ");
+    var actions = "";
+    if(admDeleteId === e.id){
+      actions = '<div style="display:flex;flex-direction:column;gap:4px;flex:none">'+
+        '<button type="button" class="btn danger del" onclick="admDeleteConfirm('+e.id+')">تأكيد الحذف</button>'+
+        '<button type="button" class="btn ghost del" onclick="admDeleteCancel()">إلغاء</button></div>';
+    } else {
+      actions = '<button type="button" class="btn danger del" onclick="admDelete('+e.id+')">🗑 حذف</button>';
+    }
     h += '<div class="adm-exam-item"><div class="meta">'+
          '<b>'+escH(e.date)+'</b>'+(dname?' — '+dname:'')+'<br>'+
          '<span>الحصة '+(e.period|0)+' • '+escH(e.subject||"")+'</span><br>'+
          '<span class="hint">'+escH(cls)+'</span></div>'+
-         '<button type="button" class="btn danger del" onclick="admDelete('+e.id+')">🗑 حذف</button></div>';
+         actions+'</div>';
   });
   box.innerHTML = h;
 }

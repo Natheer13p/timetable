@@ -209,6 +209,13 @@ def verify_admin():
 def list_exams():
     today = today_iraq()
     conn = db()
+    # Drop exams whose day already passed so the DB does not grow forever.
+    stale = conn.execute(
+        "SELECT 1 FROM exams WHERE date < ? LIMIT 1", (today,)
+    ).fetchone()
+    if stale:
+        conn.execute("DELETE FROM exams WHERE date < ?", (today,))
+        conn.commit()
     version = version_for(conn, today)
     client_version = (request.args.get("version") or "").strip()
     if_none_match = (request.headers.get("If-None-Match") or "").strip()
