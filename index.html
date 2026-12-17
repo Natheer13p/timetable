@@ -2070,6 +2070,11 @@ function isSportSubject(s){
   var n = normAr(s || "");
   return n.indexOf("رياضه") >= 0;
 }
+function sameSubject(a, b){
+  function k(x){ return normAr(x).replace(/^ال/, "").replace(/\s+/g, ""); }
+  var ka = k(a), kb = k(b);
+  return !!ka && ka === kb;
+}
 function teacherDayFromClassGrid(cg, tid){
   var out = {1:null,2:null,3:null,4:null,5:null,6:null};
   Object.keys(cg || {}).forEach(function(cls){
@@ -2218,6 +2223,11 @@ function solveClassPlan(cg, cls, period, subject, forcedCancelPeriod){
       var trySport = tryCancel(sport[sp].origPeriod);
       if(trySport) return buildSolved(trySport);
     }
+    var sameSub = pool.filter(function(l){ return sameSubject(l.subj, subject); });
+    for(var sm=0;sm<sameSub.length;sm++){
+      var trySame = tryCancel(sameSub[sm].origPeriod);
+      if(trySame) return buildSolved(trySame);
+    }
   }
   var options = [];
   for(var op=1;op<=6;op++){
@@ -2227,7 +2237,7 @@ function solveClassPlan(cg, cls, period, subject, forcedCancelPeriod){
   if(forcedCancelPeriod){
     reason = "حتى بعد حذف الدرس المختار ما لكيت ترتيب بدون تعارض مدرس — اختر درساً آخر من دروس اليوم.";
   } else if(pool.length > 5){
-    reason = "جدول الصف ممتلئ (6 حصص)، ولا توجد حصة فنية أو رياضة لحذفها — اختر درساً من قائمة دروس اليوم لحذفه.";
+    reason = "الامتحان يشغل الحصة "+period+" والصف لديه "+pool.length+" دروس في هذا اليوم؛ لا توجد حصة فنية أو رياضة ولا درس من مادة الامتحان («"+subject+"») يمكن حذفه تلقائياً — اختر درساً من قائمة دروس اليوم لحذفه.";
   } else {
     reason = "تعارض مدرس يمنع نقل الدرس المزاح لأي حصة — اختر درساً من دروس اليوم لحذفه.";
   }
