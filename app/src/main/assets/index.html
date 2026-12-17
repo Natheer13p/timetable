@@ -2764,6 +2764,8 @@ function admDelete(id){
   admWrite("DELETE", base + "/api/exams/" + encodeURIComponent(id), "", {type: "delete", id: id});
 }
 function admWrite(method, url, body, pending){
+  if(window._admSending){ toast("جارٍ الإرسال... انتظر قليلاً"); return; }
+  window._admSending = true;
   window._admPending = pending;
   var pin = (admPin || "").trim();
   var headers = JSON.stringify({"X-Admin-Pin": pin});
@@ -2784,6 +2786,7 @@ function admWrite(method, url, body, pending){
   window.onAdmWrite(0, "");
 }
 window.onAdmWrite = function(status, body){
+  window._admSending = false;
   var pending = window._admPending || {};
   window._admPending = null;
   if(status >= 200 && status < 300){
@@ -2835,6 +2838,7 @@ window.onAdmWrite = function(status, body){
     try{ msg = JSON.parse(body || "{}").error || ("خطأ " + status); }catch(e){ msg = "خطأ " + status; }
   }
   toast(msg || "فشل الطلب");
+  admRenderPreview();
 };
 function admRenderList(){
   var box = document.getElementById("adm-list");
