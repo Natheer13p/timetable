@@ -1,5 +1,5 @@
-/* خدمة العمل دون اتصال — جدول الحصص */
-const CACHE = "tt-v5";
+﻿/* ط®ط¯ظ…ط© ط§ظ„ط¹ظ…ظ„ ط¯ظˆظ† ط§طھطµط§ظ„ â€” ط¬ط¯ظˆظ„ ط§ظ„ط­طµطµ */
+const CACHE = "tt-v6";
 const SHELL = [
   "./",
   "./index.html",
@@ -23,7 +23,7 @@ self.addEventListener("activate", (e) => {
   );
 });
 
-/* الصفحة: شبكة أولاً ثم النسخة المحفوظة */
+/* ط§ظ„طµظپط­ط©: ط´ط¨ظƒط© ط£ظˆظ„ط§ظ‹ ط«ظ… ط§ظ„ظ†ط³ط®ط© ط§ظ„ظ…ط­ظپظˆط¸ط© */
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;

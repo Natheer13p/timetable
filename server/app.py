@@ -12,6 +12,8 @@ import json
 import os
 import re
 import sqlite3
+import time
+from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -50,6 +52,28 @@ ADMIN_PIN = os.environ.get("EXAMS_ADMIN_PIN", "").strip()
 # Iraq is UTC+3 all year (no DST).
 IRAQ_TZ = timezone(timedelta(hours=3))
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+# Simple in-memory brute-force guard (single gunicorn worker).
+ADMIN_FAILS = defaultdict(list)
+ADMIN_WINDOW_SECONDS = 60.0
+ADMIN_MAX_FAILS = 5
+
+
+def client_ip() -> str:
+    fwd = request.headers.get("X-Forwarded-For", "")
+    if fwd:
+        return fwd.split(",")[0].strip()
+    return request.remote_addr or "?"
+
+
+def recent_failures(ip: str):
+    now = time.time()
+    rows = [t for t in ADMIN_FAILS.get(ip, []) if now - t < ADMIN_WINDOW_SECONDS]
+    if rows:
+        ADMIN_FAILS[ip] = rows
+    else:
+        ADMIN_FAILS.pop(ip, None)
+    return rows
 
 
 def today_iraq() -> str:
@@ -153,18 +177,32 @@ def check_admin():
     """Return None if allowed, otherwise an error response."""
     if not ADMIN_PIN:
         return json_response({"error": "admin pin not configured"}, 503)
+    ip = client_ip()
+    if len(recent_failures(ip)) >= ADMIN_MAX_FAILS:
+        return json_response({"error": "too many attempts, try later"}, 429)
     given = (request.headers.get("X-Admin-Pin") or "").strip()
     auth = request.headers.get("Authorization", "")
     if not given and auth.lower().startswith("bearer "):
         given = auth[7:].strip()
     if not given or not hmac.compare_digest(given, ADMIN_PIN):
+        ADMIN_FAILS[ip].append(time.time())
         return json_response({"error": "unauthorized"}, 401)
+    ADMIN_FAILS.pop(ip, None)
     return None
 
 
 @app.get("/healthz")
 def healthz():
     return jsonify({"status": "ok"})
+
+
+@app.post("/api/admin/verify")
+def verify_admin():
+    """Used by the app/PWA to unlock the exam page before showing it."""
+    denied = check_admin()
+    if denied is not None:
+        return denied
+    return json_response({"ok": True})
 
 
 @app.get("/api/exams")
@@ -198,22 +236,17 @@ def _bad(msg):
     return json_response({"error": msg}, 400)
 
 
-@app.post("/api/exams")
-def create_exam():
-    denied = check_admin()
-    if denied is not None:
-        return denied
-    data = request.get_json(silent=True)
+def _clean_exam(data):
+    """Validate one exam object. Returns (exam_dict, error_message)."""
     if not isinstance(data, dict):
-        return _bad("invalid json")
-
+        return None, "invalid exam"
     date = str(data.get("date") or "").strip()
     if not DATE_RE.match(date):
-        return _bad("invalid date")
+        return None, "invalid date"
     try:
         datetime.strptime(date, "%Y-%m-%d")
     except ValueError:
-        return _bad("invalid date")
+        return None, "invalid date"
 
     classes = data.get("class_names")
     if isinstance(classes, str):
@@ -224,51 +257,114 @@ def create_exam():
         or len(classes) > 60
         or any(not isinstance(c, str) or not c.strip() or len(c) > 120 for c in classes)
     ):
-        return _bad("invalid class_names")
-    classes = [c.strip() for c in classes]
+        return None, "invalid class_names"
+    classes = list(dict.fromkeys(c.strip() for c in classes))
 
     try:
         period = int(data.get("period"))
     except (TypeError, ValueError):
-        return _bad("invalid period")
+        return None, "invalid period"
     if period < 1 or period > 12:
-        return _bad("invalid period")
+        return None, "invalid period"
 
     subject = str(data.get("subject") or "").strip()
     if not subject or len(subject) > 120:
-        return _bad("invalid subject")
+        return None, "invalid subject"
 
     overrides = data.get("overrides")
     if overrides is None:
         overrides = {}
     if not isinstance(overrides, dict):
-        return _bad("invalid overrides")
-
+        return None, "invalid overrides"
     overrides_text = json.dumps(overrides, ensure_ascii=False, separators=(",", ":"))
     if len(overrides_text.encode("utf-8")) > 1_500_000:
-        return _bad("overrides too large")
-    classes_text = json.dumps(classes, ensure_ascii=False)
+        return None, "overrides too large"
 
-    created = now_iso()
-    conn = db()
-    cur = conn.execute(
-        "INSERT INTO exams (date, class_names, period, subject, overrides_json, created_at) "
-        "VALUES (?, ?, ?, ?, ?, ?)",
-        (date, classes_text, period, subject, overrides_text, created),
-    )
-    conn.commit()
-    exam_id = cur.lastrowid
-    exam = {
-        "id": exam_id,
+    return {
         "date": date,
         "class_names": classes,
         "period": period,
         "subject": subject,
         "overrides": overrides,
-        "created_at": created,
-    }
+        "overrides_text": overrides_text,
+        "classes_text": json.dumps(classes, ensure_ascii=False),
+    }, None
+
+
+@app.post("/api/exams")
+def create_exam():
+    """Create one exam, or a batch of up to 3 exams atomically.
+
+    Body: a single exam object, or {"exams": [exam, exam, ...]}.
+    """
+    denied = check_admin()
+    if denied is not None:
+        return denied
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return _bad("invalid json")
+
+    items = data.get("exams")
+    if items is None:
+        items = [data]
+    if not isinstance(items, list) or not items:
+        return _bad("invalid exams")
+    if len(items) > 3:
+        return _bad("too many exams (max 3)")
+
+    seen_classes = set()
+    cleaned = []
+    for item in items:
+        exam, err = _clean_exam(item)
+        if err:
+            return _bad(err)
+        for cls in exam["class_names"]:
+            if cls in seen_classes:
+                return _bad("class appears in more than one exam: " + cls)
+            seen_classes.add(cls)
+        cleaned.append(exam)
+
+    created = now_iso()
+    conn = db()
+    try:
+        for exam in cleaned:
+            cur = conn.execute(
+                "INSERT INTO exams (date, class_names, period, subject, overrides_json, created_at) "
+                "VALUES (?, ?, ?, ?, ?, ?)",
+                (
+                    exam["date"],
+                    exam["classes_text"],
+                    exam["period"],
+                    exam["subject"],
+                    exam["overrides_text"],
+                    created,
+                ),
+            )
+            exam["id"] = cur.lastrowid
+            exam["created_at"] = created
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+
     version = version_for(conn, today_iraq())
-    return json_response({"version": version, "exam": exam}, 201, version=version)
+    exams = []
+    for exam in cleaned:
+        exams.append(
+            {
+                "id": exam["id"],
+                "date": exam["date"],
+                "class_names": exam["class_names"],
+                "period": exam["period"],
+                "subject": exam["subject"],
+                "overrides": exam["overrides"],
+                "created_at": exam["created_at"],
+            }
+        )
+    payload = {"version": version, "exams": exams}
+    if len(exams) == 1:
+        payload["exam"] = exams[0]
+    return json_response(payload, 201, version=version)
 
 
 @app.delete("/api/exams/<int:exam_id>")

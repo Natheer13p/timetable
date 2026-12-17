@@ -192,13 +192,42 @@ td.c.exam .sub{color:var(--gold)}
 td.c.chg{box-shadow:inset 0 0 0 1.5px var(--ac)}
 td.c.cancelled{color:var(--bad);font-size:9px;font-weight:800}
 td.day .ovd{display:block;font-size:7px;font-weight:700;opacity:.85;direction:ltr;margin-top:1px}
-.adm-classes{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.adm-cls{border:1px solid var(--line);background:var(--chip);color:var(--mut);font-family:inherit;font-size:10.5px;font-weight:700;padding:7px 9px;border-radius:10px;cursor:pointer}
-.adm-cls.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border-color:transparent}
+.adm-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.adm-head h3{margin:0;font-size:15px;color:var(--tx)}
+.adm-lock{border:1px solid var(--line);background:var(--chip);color:var(--mut);font-family:inherit;font-size:10px;font-weight:800;padding:6px 10px;border-radius:10px;cursor:pointer}
+.adm-status{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--mut);margin:4px 0 10px;line-height:1.6}
+.adm-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.adm-dot.ok{background:var(--ok)}
+.adm-dot.bad{background:var(--bad)}
+.adm-muted{color:var(--mut);font-size:9.5px}
+.adm-step{border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:9px;background:rgba(255,255,255,.015)}
+.adm-step-title{font-size:11.5px;font-weight:900;color:var(--tx);margin-bottom:7px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.adm-step-title small{font-weight:700;color:var(--mut);font-size:9.5px}
+.adm-stages{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.adm-stage{border:1px solid var(--line);background:var(--chip);color:var(--mut);font-family:inherit;font-size:10px;font-weight:800;padding:6px 10px;border-radius:10px;cursor:pointer}
+.adm-stage.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border-color:transparent}
+.adm-groups{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.adm-group{border:1px solid var(--line2);border-radius:12px;background:var(--card2);overflow:hidden}
+.adm-group-head{display:flex;align-items:center;gap:6px;padding:6px 7px;background:var(--head-bg)}
+.adm-group-name{flex:1;text-align:right;border:0;background:transparent;color:var(--tx);font-family:inherit;font-size:10.5px;font-weight:900;cursor:pointer;padding:2px 0}
+.adm-group-name.on{color:var(--ok)}
+.adm-group-count{font-size:9px;color:var(--mut);font-weight:700;flex:none}
+.adm-group-sections{display:flex;flex-wrap:wrap;gap:5px;padding:5px 7px 7px}
+.adm-sec{border:1px solid var(--line);background:var(--chip);color:var(--mut);font-family:inherit;font-size:10px;font-weight:800;padding:5px 10px;border-radius:9px;cursor:pointer;min-width:38px}
+.adm-sec.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border-color:transparent}
+.adm-grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.adm-grid2 .field{margin-bottom:0}
+.adm-drafts{display:flex;flex-direction:column;gap:5px;margin-bottom:7px}
+.adm-draft{display:flex;align-items:center;gap:6px;border:1px solid var(--ac);background:rgba(20,184,166,.1);border-radius:11px;padding:6px 8px;font-size:10px;line-height:1.6}
+.adm-draft-meta{flex:1;min-width:0;color:var(--tx)}
+.adm-x{border:1px solid rgba(239,68,68,.4);background:var(--badbg);color:var(--bad);font-family:inherit;font-size:11px;font-weight:900;border-radius:8px;padding:5px 8px;cursor:pointer;flex:none}
+.adm-empty{font-size:10px;color:var(--mut);border:1px dashed var(--line);border-radius:11px;padding:8px;text-align:center;line-height:1.7;margin-bottom:7px}
 .adm-card{border:1px solid var(--line);border-radius:14px;padding:10px;margin:10px 0;background:var(--card2)}
 .adm-card h4{margin:0 0 6px;font-size:12.5px;display:flex;align-items:center;justify-content:space-between;gap:6px}
 .adm-ok{color:var(--ok);font-size:10px;font-weight:800}
 .adm-wait{color:var(--gold);font-size:10px;font-weight:800}
+.adm-preview-exam{border-top:1px dashed var(--line);padding-top:4px;margin-top:4px}
+.adm-preview-title{font-size:11px;font-weight:900;color:var(--gold);margin:6px 0 2px}
 .adm-tbl{width:100%;border-collapse:collapse;table-layout:fixed;text-align:center;margin:6px 0}
 .adm-tbl th{font-size:8.5px;padding:3px 1px;background:var(--head-bg);color:var(--head-num);font-weight:800}
 .adm-tbl th.lbl{width:34px;color:var(--mut)}
@@ -391,26 +420,64 @@ td.day .ovd{display:block;font-size:7px;font-weight:700;opacity:.85;direction:lt
   </div>
 </div>
 
+<!-- بوابة رمز الإدارة -->
+<div id="sheet-admin-auth" class="sheet">
+  <div class="sheet-box">
+    <h3>🔒 رمز الإدارة</h3>
+    <p class="hint">صفحة تحديد امتحان اليوم للإدارة فقط — أدخل الرمز للمتابعة.</p>
+    <div class="field"><label>الرمز</label><input type="password" id="adm-auth-pin" placeholder="رمز الإدارة" autocomplete="off" onkeydown="if(event.key==='Enter')admVerifyPin()"></div>
+    <div id="adm-auth-err" class="adm-bad" style="display:none"></div>
+    <div class="actions">
+      <button class="btn ghost" onclick="closeSheet('sheet-admin-auth')">إلغاء</button>
+      <button class="btn primary" onclick="admVerifyPin()">دخول</button>
+    </div>
+  </div>
+</div>
+
 <!-- نافذة امتحان ليوم معين (الإدارة) -->
 <div id="sheet-admin" class="sheet">
   <div class="sheet-box">
-    <h3>🛠️ امتحان ليوم معين</h3>
-    <p class="hint">يعدّل جدول ذلك اليوم فقط بدون تغيير الجدول الأساسي — المعاينة تظهر قبل/بعد والدرس المنقول والملغى.</p>
-    <div id="adm-offline-note" class="hint" style="margin-bottom:8px"></div>
-    <div class="field"><label>رمز الإدارة</label><input type="password" id="adm-pin" placeholder="PIN" autocomplete="off"></div>
-    <div class="field"><label>التاريخ</label><input type="date" id="adm-date"></div>
-    <div style="font-size:11px;color:var(--mut);margin:4px 0 6px">الصفوف / الشعب <button class="adm-cls" style="float:left;padding:4px 8px;font-size:9.5px" onclick="admToggleAll()">الكل</button></div>
-    <div id="adm-classes" class="adm-classes"></div>
-    <div class="field"><label>رقم الدرس</label><select id="adm-period"></select></div>
-    <div class="field"><label>المادة</label><select id="adm-subject"></select></div>
+    <div class="adm-head">
+      <h3>🛠️ امتحان ليوم معين</h3>
+      <button type="button" class="adm-lock" onclick="admLock()">🔒 قفل</button>
+    </div>
+    <div id="adm-status" class="adm-status"></div>
+
+    <div class="adm-step">
+      <div class="adm-step-title"><span>1) التاريخ</span><small>يعدّل جدول يوم واحد فقط</small></div>
+      <input type="date" id="adm-date" onchange="admDateChanged()">
+    </div>
+
+    <div class="adm-step">
+      <div class="adm-step-title"><span>2) الامتحانات</span><small id="adm-draft-count">0/3</small></div>
+      <div id="adm-drafts" class="adm-drafts"></div>
+
+      <div class="adm-step-title"><span>المرحلة</span></div>
+      <div id="adm-stages" class="adm-stages"></div>
+
+      <div class="adm-step-title">
+        <span>الصف / الفرع</span>
+        <button type="button" class="adm-stage" onclick="admToggleAllVisible()">الكل</button>
+      </div>
+      <div id="adm-classes" class="adm-groups"></div>
+
+      <div class="adm-grid2">
+        <div class="field"><label>الحصة</label><select id="adm-period"></select></div>
+        <div class="field"><label>المادة</label><select id="adm-subject"></select></div>
+      </div>
+      <button type="button" class="btn primary" id="adm-add" onclick="admAddDraft()">➕ إضافة الامتحان</button>
+    </div>
+
     <div class="actions">
       <button class="btn primary" onclick="admPreview()">🔍 معاينة</button>
     </div>
     <div id="adm-preview"></div>
+
     <div class="actions">
       <button class="btn ghost" onclick="closeSheet('sheet-admin')">إغلاق</button>
       <button class="btn primary" id="adm-apply" onclick="admApply()" disabled>تطبيق</button>
     </div>
+
     <div class="sep"></div>
     <div style="font-size:12px;font-weight:900;margin-bottom:6px">📋 الامتحانات النشطة</div>
     <div id="adm-list" class="hint">—</div>
@@ -796,14 +863,29 @@ function effectiveForDate(dateKey){
   return res;
 }
 function effectiveTeacherDay(tid, dateKey){
-  var day=dayIdxOfDate(dateKey);
-  if(day<0 || day>4) return {};
+  var eff=effectiveForDate(dateKey);
+  if(eff.off) return {};
+  return teacherDayFromClassGrid(eff.classes || {}, tid);
+}
+function dateHasTeacherChange(tid, dateKey){
   var rows=examsOnDate(dateKey);
-  for(var i=rows.length-1;i>=0;i--){
-    var ov=rows[i].overrides||{};
-    if(ov.teacherCells && ov.teacherCells[tid]) return normalizePeriodCells(ov.teacherCells[tid]);
+  for(var i=0;i<rows.length;i++){
+    var classes=(rows[i].overrides||{}).classes || {};
+    var names=Object.keys(classes);
+    for(var j=0;j<names.length;j++){
+      var ent=classes[names[j]] || {};
+      var cells=ent.cells || {};
+      for(var p=1;p<=6;p++){
+        var cell=cells[p] !== undefined ? cells[p] : cells[String(p)];
+        if(cell && cell.teacherId===tid) return true;
+      }
+      var cancelled=ent.cancelled || [];
+      for(var k=0;k<cancelled.length;k++){
+        if(cancelled[k] && cancelled[k].teacherId===tid) return true;
+      }
+    }
   }
-  return baseTeacherDay(tid, day);
+  return false;
 }
 /* أقرب تاريخ قادم فيه تغيير لمدرس معيّن بنفس اليوم */
 function viewDateForTeacherDay(tid, dayIdx){
@@ -811,8 +893,7 @@ function viewDateForTeacherDay(tid, dayIdx){
   (examsCache.exams||[]).forEach(function(e){
     if(!e || e.date < today) return;
     if(dayIdxOfDate(e.date)!==dayIdx) return;
-    var ov=e.overrides||{};
-    if(ov.teacherCells && ov.teacherCells[tid]) dates[e.date]=1;
+    if(dateHasTeacherChange(tid, e.date)) dates[e.date]=1;
   });
   var list=Object.keys(dates).sort();
   return list.length ? list[0] : "";
@@ -1044,7 +1125,7 @@ function updateClock(){
     if(tc){
       var tkey = todayKey();
       var effDay = (t>=0) ? effectiveForDate(tkey) : null;
-      var tmap = (effDay && effDay.teachers && effDay.teachers[tc.id]) ? effDay.teachers[tc.id] : baseTeacherDay(tc.id, t>=0?t:0);
+      var tmap = effDay ? teacherDayFromClassGrid(effDay.classes || {}, tc.id) : baseTeacherDay(tc.id, t>=0?t:0);
       periods.forEach(function(p,i){
         var cell = tmap[i+1] || null;
         if(cell) slots.push({
@@ -1118,8 +1199,7 @@ function buildEvents(){
       var today = todayKey(), skipDates = {};
       (examsCache.exams||[]).forEach(function(e){
         if(!e || e.date < today) return;
-        var ov = e.overrides || {};
-        if(!(ov.teacherCells && ov.teacherCells[t.id])) return;
+        if(!dateHasTeacherChange(t.id, e.date)) return;
         var d = dayIdxOfDate(e.date);
         if(d < 0 || d > 4) return;
         skipDates[e.date] = 1;
@@ -1858,6 +1938,48 @@ function examsSync(force){
   }
   _examsBusy = false;
 }
+function examNoticeText(e){
+  var when = "";
+  var tomorrow = dateKeyOf(new Date(Date.now() + 86400000));
+  if(e.date === todayKey()) when = "اليوم";
+  else if(e.date === tomorrow) when = "ليوم غد";
+  else when = "بتاريخ " + e.date;
+  var cls = (e.class_names || []).join("، ");
+  return "تم تغيير الجدول بسبب وجود امتحان " + when + " — " + cls + " / " + (e.subject || "") + " (الحصة " + (e.period | 0) + ")";
+}
+function playChangeBeep(){
+  try{
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    var ctx = new AC();
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine"; o.frequency.value = 880; g.gain.value = 0.16;
+    o.connect(g); g.connect(ctx.destination); o.start();
+    setTimeout(function(){ try{ o.stop(); ctx.close(); }catch(e){} }, 420);
+  }catch(e){}
+}
+function ensureNotifPerm(){
+  try{
+    if(window.Native) return;
+    if(window.Notification && Notification.permission === "default" && Notification.requestPermission){
+      var p = Notification.requestPermission();
+      if(p && p.catch) p.catch(function(){});
+    }
+  }catch(e){}
+}
+function notifyExamChanges(list){
+  if(!list || !list.length) return;
+  var text = list.slice(0,3).map(examNoticeText).join("\n");
+  try{
+    if(window.Native && Native.notifyChange){ Native.notifyChange(text); }
+    else if(window.Notification && Notification.permission === "granted"){
+      new Notification("📢 تغيير بالجدول", {body:text, lang:"ar", dir:"rtl", tag:"tt-change"});
+    }
+  }catch(e){}
+  try{ toast(text); }catch(e){}
+  playChangeBeep();
+  try{ if(navigator.vibrate) navigator.vibrate([250,150,250]); }catch(e){}
+}
 window.onExamsHttp = function(status, body){
   _examsBusy = false;
   if(status === 304) return;
@@ -1865,8 +1987,13 @@ window.onExamsHttp = function(status, body){
     try{
       var j = JSON.parse(body);
       if(j && j.exams && typeof j.exams === "object"){
+        var oldIds = {};
+        (examsCache.exams || []).forEach(function(e){ if(e && e.id) oldIds[e.id] = 1; });
+        var hadVersion = !!examsCache.version;
+        var fresh = (j.exams || []).filter(function(e){ return e && e.id && !oldIds[e.id]; });
         examsCache = {version: j.version || "", exams: j.exams, fetchedAt: Date.now()};
         save(K_EXAMS, examsCache);
+        if(hadVersion && fresh.length) notifyExamChanges(fresh);
         try{ render(); }catch(e){}
         try{ admRenderList(); }catch(e){}
       }
@@ -1883,7 +2010,16 @@ window.onAppResume = function(){ examsSync(false); };
 document.addEventListener("visibilitychange", function(){ if(!document.hidden) examsSync(false); });
 
 /* ================== الإدارة: امتحان ليوم معين ================== */
-var admSelected = {}, admForced = {}, admPlan = null, admLastKey = "", admClassList = [];
+var admPin = "";
+var admUnlocked = false;
+var admSelected = {};
+var admForced = {};
+var admDrafts = [];
+var admPlan = null;
+var admLastKey = "";
+var admClassList = [];
+var admStage = "";
+
 function allClassNames(){
   var set = {};
   (CLASSES || []).forEach(function(c){ if(c) set[c] = 1; });
@@ -1931,7 +2067,7 @@ function isSportSubject(s){
 }
 function teacherDayFromClassGrid(cg, tid){
   var out = {1:null,2:null,3:null,4:null,5:null,6:null};
-  Object.keys(cg).forEach(function(cls){
+  Object.keys(cg || {}).forEach(function(cls){
     var arr = cg[cls] || {};
     for(var p=1;p<=6;p++){
       var cell = arr[p];
@@ -1950,18 +2086,6 @@ function teacherDayFromClassGrid(cg, tid){
     }
   });
   return out;
-}
-function examBusyWarnings(cg, cls, period, examTeacher){
-  var warnings = [];
-  if(!examTeacher || !examTeacher.id) return warnings;
-  Object.keys(cg).forEach(function(oc){
-    if(oc === cls) return;
-    var cell = cg[oc] && cg[oc][period];
-    if(cell && cell.teacherId === examTeacher.id){
-      warnings.push("تنبيه: المدرس " + examTeacher.name + " مشغول أيضاً مع " + oc + " في نفس الحصة (" + (cell.tag === "exam" ? "امتحان" : "درس") + ")");
-    }
-  });
-  return warnings;
 }
 function solveClassPlan(cg, cls, period, subject, forcedCancelPeriod){
   var orig = normalizePeriodCells(cg[cls] || {});
@@ -2053,7 +2177,6 @@ function solveClassPlan(cg, cls, period, subject, forcedCancelPeriod){
       var t = sol.best.assign[i];
       var cell = {subj: l.subj||"", teacherId: l.teacherId||"", teacher: l.teacher||""};
       if(l.tag === "exam"){
-        // امتحان سابق محفوظ لنفس اليوم/الصف — لا يتحول إلى درس عادي
         cell.tag = "exam";
         if(t !== l.origPeriod){
           cell.from = l.origPeriod;
@@ -2109,121 +2232,370 @@ function solveClassPlan(cg, cls, period, subject, forcedCancelPeriod){
     warnings: [], reason: reason, options: options
   };
 }
+
+/* ---------- تجميع الصفوف حسب الصف + الفرع ---------- */
+function clsMeta(name){
+  var n = normAr(name);
+  var stage = n.indexOf("رابع") >= 0 ? "الرابع" : (n.indexOf("خامس") >= 0 ? "الخامس" : (n.indexOf("سادس") >= 0 ? "السادس" : ""));
+  var branch = n.indexOf("علمي") >= 0 ? "العلمي" : (n.indexOf("ادبي") >= 0 ? "الأدبي" : "");
+  var tokens = String(name || "").trim().split(/\s+/);
+  var section = "";
+  if(tokens.length > 1){
+    var last = tokens[tokens.length - 1];
+    var ln = normAr(last);
+    if(/^[\u0621-\u064A]$/.test(last) && ["رابع","خامس","سادس","علمي","ادبي"].indexOf(ln) < 0) section = last;
+  }
+  var label = section ? tokens.slice(0, -1).join(" ") : tokens.join(" ");
+  if(!label) label = name;
+  return {stage:stage, branch:branch, section:section, label:label};
+}
+function stageOrder(s){
+  return s === "الرابع" ? 4 : (s === "الخامس" ? 5 : (s === "السادس" ? 6 : 9));
+}
+function admStages(){
+  var set = {};
+  admClassList.forEach(function(c){ var s = clsMeta(c).stage; if(s) set[s] = 1; });
+  return Object.keys(set).sort(function(a,b){ return stageOrder(a) - stageOrder(b); });
+}
+function admGroups(){
+  var map = {}, order = [];
+  admClassList.forEach(function(name){
+    var m = clsMeta(name);
+    var key = m.label;
+    if(!map[key]){
+      map[key] = {key:key, label:key, stage:m.stage, branch:m.branch, classes:[]};
+      order.push(key);
+    }
+    map[key].classes.push({name:name, section:m.section});
+  });
+  order.sort(function(a,b){
+    var A = map[a], B = map[b];
+    var sa = stageOrder(A.stage), sb = stageOrder(B.stage);
+    if(sa !== sb) return sa - sb;
+    if(A.branch !== B.branch) return A.branch === "العلمي" ? -1 : 1;
+    return A.label.localeCompare(B.label, "ar");
+  });
+  return order.map(function(k){ return map[k]; });
+}
+function admVisibleGroups(){
+  var all = admGroups();
+  if(!admStage || admStage === "all") return all;
+  return all.filter(function(g){ return g.stage === admStage; });
+}
+function jsq(s){
+  return String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/\r?\n/g, " ");
+}
+function admSubjectsFor(names){
+  var set = {};
+  (teachers.list || []).forEach(function(t){
+    var cells = t.cells || {};
+    Object.keys(cells).forEach(function(k){
+      var c = cells[k] || {};
+      if(!c.subj) return;
+      if(splitCls(c.cls).some(function(cn){ return names.indexOf(cn) >= 0; })) set[c.subj] = 1;
+    });
+  });
+  return Object.keys(set).sort(function(a,b){ return a.localeCompare(b,"ar"); });
+}
+function admFillSubjects(){
+  var el = document.getElementById("adm-subject");
+  if(!el) return;
+  var names = admClassList.filter(function(c){ return !!admSelected[c]; });
+  if(!names.length) admVisibleGroups().forEach(function(g){ g.classes.forEach(function(x){ names.push(x.name); }); });
+  var subs = admSubjectsFor(names);
+  if(!subs.length) subs = allSubjects();
+  var cur = el.value;
+  el.innerHTML = subs.map(function(s){ return '<option value="'+escH(s)+'">'+escH(s)+'</option>'; }).join("");
+  if(cur && subs.indexOf(cur) >= 0) el.value = cur;
+}
+function admRenderStages(){
+  var box = document.getElementById("adm-stages");
+  if(!box) return;
+  var list = admStages();
+  var h = '<button type="button" class="adm-stage'+(admStage === "all" ? ' on' : '')+'" onclick="admSetStage(\'all\')">الكل</button>';
+  list.forEach(function(s){
+    h += '<button type="button" class="adm-stage'+(admStage === s ? ' on' : '')+'" onclick="admSetStage(\''+jsq(s)+'\')">'+escH(s)+'</button>';
+  });
+  box.innerHTML = h;
+}
+function admSetStage(s){
+  admStage = s;
+  admSelected = {};
+  admForced = {};
+  admPlan = null;
+  admRenderStages();
+  admRenderClassChips();
+  admFillSubjects();
+  admRenderPreview();
+}
+function admRenderClassChips(){
+  var box = document.getElementById("adm-classes");
+  if(!box) return;
+  var groups = admVisibleGroups();
+  if(!groups.length){
+    box.innerHTML = '<div class="hint">لا توجد صفوف — استورد قاعدة المدرسة أولاً.</div>';
+    return;
+  }
+  box.innerHTML = groups.map(function(g){
+    var names = g.classes.map(function(x){ return x.name; });
+    var onCount = names.filter(function(n){ return !!admSelected[n]; }).length;
+    var allOn = names.length && onCount === names.length;
+    var h = '<div class="adm-group">';
+    h += '<div class="adm-group-head"><button type="button" class="adm-group-name'+(allOn ? ' on' : '')+'" onclick="admToggleGroup(\''+jsq(g.key)+'\')">'+escH(g.label)+'</button>';
+    h += '<span class="adm-group-count">'+onCount+'/'+names.length+'</span></div>';
+    h += '<div class="adm-group-sections">';
+    g.classes.forEach(function(x){
+      var on = !!admSelected[x.name];
+      h += '<button type="button" class="adm-sec'+(on ? ' on' : '')+'" onclick="admToggleClsByName(\''+jsq(x.name)+'\')">'+(x.section ? escH(x.section) : "كل الصف")+'</button>';
+    });
+    h += '</div></div>';
+    return h;
+  }).join("");
+}
+function admToggleGroup(key){
+  var g = null;
+  admVisibleGroups().forEach(function(x){ if(x.key === key) g = x; });
+  if(!g) return;
+  var names = g.classes.map(function(x){ return x.name; });
+  var allOn = names.length && names.every(function(n){ return !!admSelected[n]; });
+  names.forEach(function(n){ if(allOn) delete admSelected[n]; else admSelected[n] = 1; });
+  admForced = {};
+  admPlan = null;
+  admRenderClassChips();
+  admFillSubjects();
+  admRenderPreview();
+}
+function admToggleClsByName(name){
+  if(!name) return;
+  if(admSelected[name]) delete admSelected[name];
+  else admSelected[name] = 1;
+  admForced = {};
+  admPlan = null;
+  admRenderClassChips();
+  admFillSubjects();
+  admRenderPreview();
+}
+function admToggleAllVisible(){
+  var names = [];
+  admVisibleGroups().forEach(function(g){ g.classes.forEach(function(x){ names.push(x.name); }); });
+  var allOn = names.length && names.every(function(n){ return !!admSelected[n]; });
+  names.forEach(function(n){ if(allOn) delete admSelected[n]; else admSelected[n] = 1; });
+  admForced = {};
+  admPlan = null;
+  admRenderClassChips();
+  admFillSubjects();
+  admRenderPreview();
+}
+
+/* ---------- بوابة رمز الإدارة ---------- */
 function openAdmin(){
   closeSheet("sheet-settings");
-  openSheet("sheet-admin");
-  admInit();
+  if(admUnlocked){
+    openSheet("sheet-admin");
+    admInit();
+    return;
+  }
+  var el = document.getElementById("adm-auth-pin");
+  if(el) el.value = "";
+  admAuthErr("");
+  openSheet("sheet-admin-auth");
+  setTimeout(function(){ try{ if(el) el.focus(); }catch(e){} }, 350);
 }
+function admAuthErr(msg){
+  var el = document.getElementById("adm-auth-err");
+  if(!el) return;
+  el.textContent = msg || "";
+  el.style.display = msg ? "block" : "none";
+}
+function admVerifyPin(){
+  ensureNotifPerm();
+  var el = document.getElementById("adm-auth-pin");
+  var pin = ((el || {}).value || "").trim();
+  if(!pin){ admAuthErr("اكتب رمز الإدارة"); return; }
+  var base = examsBase();
+  if(!base){ admAuthErr("خدمة الامتحانات غير مضبوطة"); return; }
+  admAuthErr("");
+  var url = base + "/api/admin/verify";
+  var headers = JSON.stringify({"X-Admin-Pin": pin});
+  window._admVerifyPin = pin;
+  if(window.Native && Native.httpJson){
+    try{
+      if(Native.httpJson("POST", url, headers, "", "onAdmVerify") === false) window.onAdmVerify(0, "");
+    }catch(e){ window.onAdmVerify(0, ""); }
+    return;
+  }
+  if(window.fetch){
+    fetch(url, {method:"POST", headers:{"Content-Type":"application/json", "X-Admin-Pin":pin}}).then(function(r){
+      return r.text().then(function(t){ window.onAdmVerify(r.status, t); });
+    }).catch(function(){ window.onAdmVerify(0, ""); });
+    return;
+  }
+  window.onAdmVerify(0, "");
+}
+window.onAdmVerify = function(status, body){
+  var pin = window._admVerifyPin || "";
+  window._admVerifyPin = "";
+  if(status >= 200 && status < 300){
+    admPin = pin;
+    admUnlocked = true;
+    closeSheet("sheet-admin-auth");
+    openSheet("sheet-admin");
+    admInit();
+    return;
+  }
+  if(status === 401) admAuthErr("رمز الإدارة غير صحيح");
+  else if(status === 429) admAuthErr("محاولات كثيرة — انتظر دقيقة ثم حاول");
+  else if(status === 503) admAuthErr("خدمة الامتحانات غير مهيأة على الخادم");
+  else if(status === 0) admAuthErr("تعذر الاتصال بخدمة الامتحانات — تحقق من الإنترنت");
+  else admAuthErr("تعذر التحقق من الرمز (" + status + ")");
+};
+function admLock(){
+  admUnlocked = false;
+  admPin = "";
+  admDrafts = [];
+  admSelected = {};
+  admForced = {};
+  admPlan = null;
+  admLastKey = "";
+  closeSheet("sheet-admin");
+  toast("تم قفل صفحة الإدارة");
+}
+
 function admInit(){
   var base = examsBase();
-  var note = document.getElementById("adm-offline-note");
+  var note = document.getElementById("adm-status");
   if(note){
-    note.textContent = base
-      ? ("خدمة الامتحانات: " + base + " • آخر نسخة محفوظة: " + (examsCache.version || "—"))
-      : "⚠️ رابط خدمة الامتحانات غير مضبوط بعد — المعاينة تعمل لكن التطبيق يحتاج نشر الخدمة ووضع الرابط في التطبيق.";
+    if(base){
+      var at = examsCache.fetchedAt ? new Date(examsCache.fetchedAt).toLocaleTimeString() : "—";
+      note.innerHTML = '<span class="adm-dot ok"></span> الخدمة متصلة <span class="adm-muted">• آخر مزامنة: '+escH(at)+'</span>';
+    } else {
+      note.innerHTML = '<span class="adm-dot bad"></span> خدمة الامتحانات غير مضبوطة';
+    }
   }
-  var pinEl = document.getElementById("adm-pin");
-  if(pinEl) pinEl.value = meta.adminPin || "";
   var dEl = document.getElementById("adm-date");
   if(dEl){
     if(!dEl.value || dEl.value < todayKey()) dEl.value = todayKey();
   }
   var pEl = document.getElementById("adm-period");
-  if(pEl && !pEl.options.length){
+  if(pEl){
     pEl.innerHTML = periods.map(function(p,i){
       return '<option value="'+(i+1)+'">'+(i+1)+' — '+ORD[i]+' ('+p.s+' - '+p.e+')</option>';
     }).join("");
   }
-  var sEl = document.getElementById("adm-subject");
-  if(sEl){
-    var cur = sEl.value;
-    sEl.innerHTML = allSubjects().map(function(s){ return '<option value="'+escH(s)+'">'+escH(s)+'</option>'; }).join("");
-    if(cur) sEl.value = cur;
-  }
   admClassList = allClassNames();
+  var stages = admStages();
+  if(!admStage || (admStage !== "all" && stages.indexOf(admStage) < 0)) admStage = stages.length ? stages[0] : "all";
+  admRenderStages();
   admRenderClassChips();
+  admFillSubjects();
+  admRenderDrafts();
   admPlan = null; admForced = {}; admLastKey = "";
-  var pv = document.getElementById("adm-preview");
-  if(pv) pv.innerHTML = "";
-  var ap = document.getElementById("adm-apply");
-  if(ap){ ap.disabled = true; ap.textContent = "تطبيق"; }
+  admRenderPreview();
   admRenderList();
 }
-function admRenderClassChips(){
-  var box = document.getElementById("adm-classes");
+function admDateChanged(){
+  admPlan = null; admForced = {}; admLastKey = "";
+  admRenderPreview();
+}
+
+/* ---------- قائمة الامتحانات المضافة (لين 3) ---------- */
+function admRenderDrafts(){
+  var box = document.getElementById("adm-drafts");
+  var count = document.getElementById("adm-draft-count");
+  var add = document.getElementById("adm-add");
+  if(count) count.textContent = admDrafts.length + "/3";
+  if(add) add.disabled = admDrafts.length >= 3;
   if(!box) return;
-  box.innerHTML = admClassList.map(function(c, i){
-    var on = !!admSelected[c];
-    return '<button type="button" class="adm-cls'+(on?' on':'')+'" data-cn="'+escH(c)+'" onclick="admToggleClsByIndex('+i+')">'+escH(c)+'</button>';
-  }).join("") || '<div class="hint">لا توجد صفوف — استورد قاعدة المدرسة أولاً.</div>';
+  if(!admDrafts.length){
+    box.innerHTML = '<div class="adm-empty">لم تُضف امتحانات بعد — اختر الصفوف والحصة والمادة ثم «إضافة الامتحان».</div>';
+    return;
+  }
+  box.innerHTML = admDrafts.map(function(d, i){
+    return '<div class="adm-draft"><div class="adm-draft-meta"><b>امتحان '+(i+1)+'</b> — '+escH(d.subject)+' • الحصة '+d.period+
+      '<div class="adm-muted">'+escH(d.classes.join("، "))+'</div></div>'+
+      '<button type="button" class="adm-x" onclick="admRemoveDraft('+i+')">✕</button></div>';
+  }).join("");
 }
-function admToggleClsByIndex(i){
-  var c = admClassList[i];
-  if(!c) return;
-  if(admSelected[c]) delete admSelected[c];
-  else admSelected[c] = 1;
-  admForced = {}; admPlan = null;
-  admRenderClassChips();
-}
-function admToggleAll(){
-  var allOn = admClassList.length && admClassList.every(function(c){ return !!admSelected[c]; });
-  admSelected = {};
-  if(!allOn) admClassList.forEach(function(c){ admSelected[c] = 1; });
-  admForced = {}; admPlan = null;
-  admRenderClassChips();
-}
-function admReadForm(){
-  var date = (document.getElementById("adm-date") || {}).value || "";
+function admAddDraft(){
+  if(admDrafts.length >= 3){ toast("الحد الأقصى 3 امتحانات في نفس اليوم"); return; }
   var period = parseInt((document.getElementById("adm-period") || {}).value || "0", 10);
   var subject = (document.getElementById("adm-subject") || {}).value || "";
   var classes = admClassList.filter(function(c){ return !!admSelected[c]; });
-  return {date: date, period: period, subject: subject, classes: classes};
+  if(!classes.length){ toast("اختر صفاً واحداً على الأقل"); return; }
+  if(!period){ toast("اختر رقم الدرس"); return; }
+  if(!subject){ toast("اختر المادة"); return; }
+  if(!periods[period-1]){ toast("رقم الدرس غير صحيح"); return; }
+  var dup = classes.filter(function(c){
+    return admDrafts.some(function(d){ return d.classes.indexOf(c) >= 0; });
+  });
+  if(dup.length){
+    toast("هذه الصفوف مضافة مسبقاً: " + dup.slice(0,3).join("، "));
+    return;
+  }
+  admDrafts.push({subject:subject, period:period, classes:classes});
+  admSelected = {};
+  admForced = {};
+  admPlan = null; admLastKey = "";
+  admRenderDrafts();
+  admRenderClassChips();
+  admFillSubjects();
+  admRenderPreview();
+  toast("تمت إضافة الامتحان — أضف غيره أو اضغط معاينة");
 }
+function admRemoveDraft(i){
+  admDrafts.splice(i, 1);
+  admForced = {};
+  admPlan = null; admLastKey = "";
+  admRenderDrafts();
+  admRenderPreview();
+}
+
+/* ---------- المعاينة ---------- */
 function admPreview(pickCls, pickPeriod){
-  var f = admReadForm();
-  if(!f.date){ toast("اختر التاريخ"); return; }
-  var dt = parseDateKey(f.date);
+  var date = (document.getElementById("adm-date") || {}).value || "";
+  if(!date){ toast("اختر التاريخ"); return; }
+  var dt = parseDateKey(date);
   if(!dt){ toast("التاريخ غير صحيح"); return; }
-  if(f.date < todayKey()){ toast("اختر تاريخ اليوم أو تاريخاً قادماً"); return; }
+  if(date < todayKey()){ toast("اختر تاريخ اليوم أو تاريخاً قادماً"); return; }
   var day = dt.getDay();
   if(day < 0 || day > 4){
     admPlan = {error: "التاريخ المختار يوم عطلة (الجمعة/السبت) — اختر يوم دوام."};
     admRenderPreview();
     return;
   }
-  if(!f.classes.length){ toast("اختر صفاً واحداً على الأقل"); return; }
-  if(!f.period){ toast("اختر رقم الدرس"); return; }
-  if(!f.subject){ toast("اختر المادة"); return; }
-  if(!periods[f.period-1]){ toast("رقم الدرس غير صحيح"); return; }
-  if(pickCls && pickPeriod){ admForced[pickCls] = pickPeriod; }
-  var pinEl = document.getElementById("adm-pin");
-  if(pinEl){ meta.adminPin = pinEl.value.trim(); save(K_META, meta); }
+  if(!admDrafts.length){ toast("أضف امتحاناً واحداً على الأقل"); return; }
+  if(pickCls && pickPeriod) admForced[pickCls] = pickPeriod;
 
-  var key = f.date + "|" + f.period + "|" + f.subject + "|" + f.classes.join("،");
+  var key = date + "|" + admDrafts.map(function(d){ return d.period + ":" + d.subject + ":" + d.classes.join(","); }).join("|");
   if(key !== admLastKey){ admForced = {}; admLastKey = key; }
+  if(pickCls && pickPeriod) admForced[pickCls] = pickPeriod;
 
-  var eff = effectiveForDate(f.date);
+  var eff = effectiveForDate(date);
   var cg = {};
   Object.keys(eff.classes || {}).forEach(function(cn){
     cg[cn] = normalizePeriodCells(eff.classes[cn]);
   });
-  f.classes.forEach(function(cn){ if(!cg[cn]) cg[cn] = normalizePeriodCells({}); });
+  admDrafts.forEach(function(d){
+    d.classes.forEach(function(cn){ if(!cg[cn]) cg[cn] = normalizePeriodCells({}); });
+  });
 
   var results = {};
-  var order = f.classes.slice().sort(function(a,b){ return a.localeCompare(b,"ar"); });
-  order.forEach(function(cls){
-    var forced = admForced[cls] || null;
-    var r = solveClassPlan(cg, cls, f.period, f.subject, forced);
-    results[cls] = r;
-    if(r.status === "solved"){
-      cg[cls] = normalizePeriodCells(r.after);
-    }
+  var draftsPlan = [];
+  admDrafts.forEach(function(d){
+    var dp = {subject:d.subject, period:d.period, classes:[], results:{}};
+    var order = d.classes.slice().sort(function(a,b){ return a.localeCompare(b,"ar"); });
+    order.forEach(function(cls){
+      var r = solveClassPlan(cg, cls, d.period, d.subject, admForced[cls] || null);
+      dp.classes.push(cls);
+      dp.results[cls] = r;
+      results[cls] = r;
+      if(r.status === "solved"){
+        cg[cls] = normalizePeriodCells(r.after);
+      }
+    });
+    draftsPlan.push(dp);
   });
-  Object.keys(results).forEach(function(cls){
-    var r = results[cls];
-    r.warnings = examBusyWarnings(cg, cls, f.period, r.exam ? {id: r.exam.teacherId, name: r.exam.teacher} : null);
-  });
-  admPlan = {date: f.date, day: day, period: f.period, subject: f.subject, classes: order, results: results, cg: cg};
+  admPlan = {date:date, day:day, drafts:draftsPlan, results:results, cg:cg};
   admRenderPreview();
 }
 function admCellHtml(cell, mode){
@@ -2254,166 +2626,146 @@ function admRenderPreview(){
   }
   var h = "";
   var solvedCount = 0;
-  admPlan.classes.forEach(function(cls){
-    var r = admPlan.results[cls];
-    if(!r) return;
-    var solved = r.status === "solved";
-    if(solved) solvedCount++;
-    h += '<div class="adm-card">';
-    h += '<h4><span>'+escH(cls)+'</span>'+(solved
-      ? '<span class="adm-ok">✔ جاهز للتطبيق</span>'
-      : '<span class="adm-wait">⚠ يحتاج اختيار درس للحذف</span>')+'</h4>';
-    h += '<table class="adm-tbl"><thead><tr><th class="lbl"></th>';
-    for(var p=1;p<=6;p++) h += '<th>الحصة '+p+'</th>';
-    h += '</tr></thead><tbody><tr><td class="lbl">قبل</td>';
-    for(var p1=1;p1<=6;p1++){
-      var bc = r.before[p1];
-      h += '<td class="'+(bc?'':'cell-empty')+'">'+(bc?admCellHtml(bc,"before"):"—")+'</td>';
-    }
-    h += '</tr>';
-    if(solved){
-      h += '<tr><td class="lbl">بعد</td>';
-      for(var p2=1;p2<=6;p2++){
-        var ac = r.after[p2];
-        var cancelledHere = null;
-        (r.cancelled||[]).forEach(function(x){ if((x.period|0)===p2) cancelledHere = x; });
-        if(ac){
-          var cl = ac.tag === "exam" ? "cell-exam" : (ac.tag === "moved" ? "cell-moved" : "");
-          h += '<td class="'+cl+'">'+admCellHtml(ac,"after")+'</td>';
-        } else if(cancelledHere){
-          h += '<td class="cell-cancelled">'+escH(cancelledHere.subject||"")+'<span class="tname">'+escH(cancelledHere.teacher||"")+'</span><span class="badge-chg" style="background:var(--bad);color:#fff">ملغاة</span></td>';
-        } else {
-          h += '<td class="cell-empty">—</td>';
-        }
+  admPlan.drafts.forEach(function(dp, di){
+    h += '<div class="adm-preview-exam"><div class="adm-preview-title">امتحان '+(di+1)+': '+escH(dp.subject)+' — الحصة '+dp.period+'</div>';
+    dp.classes.forEach(function(cls){
+      var r = dp.results[cls];
+      if(!r) return;
+      var solved = r.status === "solved";
+      if(solved) solvedCount++;
+      h += '<div class="adm-card">';
+      h += '<h4><span>'+escH(cls)+'</span>'+(solved
+        ? '<span class="adm-ok">✔ جاهز للتطبيق</span>'
+        : '<span class="adm-wait">⚠ يحتاج اختيار درس للحذف</span>')+'</h4>';
+      h += '<table class="adm-tbl"><thead><tr><th class="lbl"></th>';
+      for(var p=1;p<=6;p++) h += '<th>الحصة '+p+'</th>';
+      h += '</tr></thead><tbody><tr><td class="lbl">قبل</td>';
+      for(var p1=1;p1<=6;p1++){
+        var bc = r.before[p1];
+        h += '<td class="'+(bc?'':'cell-empty')+'">'+(bc?admCellHtml(bc,"before"):"—")+'</td>';
       }
       h += '</tr>';
-    }
-    h += '</tbody></table>';
-    if(solved){
-      if((r.moves || []).length){
-        h += '<div class="adm-list"><b>الحصص المنقولة:</b><br>';
-        r.moves.forEach(function(mv){
-          h += '• '+escH(mv.subject||"")+(mv.teacher?' ('+escH(mv.teacher)+')':'')+' — من الحصة '+mv.from+' إلى الحصة '+mv.to+'<br>';
+      if(solved){
+        h += '<tr><td class="lbl">بعد</td>';
+        for(var p2=1;p2<=6;p2++){
+          var ac = r.after[p2];
+          var cancelledHere = null;
+          (r.cancelled||[]).forEach(function(x){ if((x.period|0)===p2) cancelledHere = x; });
+          if(ac){
+            var cl = ac.tag === "exam" ? "cell-exam" : (ac.tag === "moved" ? "cell-moved" : "");
+            h += '<td class="'+cl+'">'+admCellHtml(ac,"after")+'</td>';
+          } else if(cancelledHere){
+            h += '<td class="cell-cancelled">'+escH(cancelledHere.subject||"")+'<span class="tname">'+escH(cancelledHere.teacher||"")+'</span><span class="badge-chg" style="background:var(--bad);color:#fff">ملغاة</span></td>';
+          } else {
+            h += '<td class="cell-empty">—</td>';
+          }
+        }
+        h += '</tr>';
+      }
+      h += '</tbody></table>';
+      if(solved){
+        if((r.moves || []).length){
+          h += '<div class="adm-list"><b>الحصص المنقولة:</b><br>';
+          r.moves.forEach(function(mv){
+            h += '• '+escH(mv.subject||"")+(mv.teacher?' ('+escH(mv.teacher)+')':'')+' — من الحصة '+mv.from+' إلى الحصة '+mv.to+'<br>';
+          });
+          h += '</div>';
+        }
+        if((r.cancelled || []).length){
+          h += '<div class="adm-list"><b style="color:var(--bad)">الحصص الملغاة:</b><br>';
+          r.cancelled.forEach(function(x){
+            h += '• '+escH(x.subject||"")+(x.teacher?' ('+escH(x.teacher)+')':'')+' — الحصة '+x.period+'<br>';
+          });
+          h += '</div>';
+        }
+        if(!(r.moves||[]).length && !(r.cancelled||[]).length){
+          h += '<div class="hint" style="margin-top:4px">الامتحان يحل مكان درس الحصة '+r.exam.period+' مباشرة بدون نقل دروس.</div>';
+        }
+      } else {
+        h += '<div class="adm-bad">'+escH(r.reason||"")+'</div>';
+        h += '<div class="adm-list"><b>دروس يوم '+escH(DAYS[admPlan.day])+' لهذا الصف — اختر الدرس الذي يُحذف:</b></div>';
+        h += '<div class="adm-lessons">';
+        (r.options||[]).forEach(function(op){
+          h += '<button type="button" class="adm-lesson" onclick="admPickCancel(\''+jsq(cls)+'\','+op.period+')">'+
+               '<span>الحصة '+op.period+' — '+escH(op.subject||"")+'</span><small>'+escH(op.teacher||"")+'</small></button>';
         });
         h += '</div>';
       }
-      if((r.cancelled || []).length){
-        h += '<div class="adm-list"><b style="color:var(--bad)">الحصص الملغاة:</b><br>';
-        r.cancelled.forEach(function(x){
-          h += '• '+escH(x.subject||"")+(x.teacher?' ('+escH(x.teacher)+')':'')+' — الحصة '+x.period+'<br>';
-        });
-        h += '</div>';
-      }
-      if(!(r.moves||[]).length && !(r.cancelled||[]).length){
-        h += '<div class="hint" style="margin-top:4px">الامتحان يحل مكان درس الحصة '+r.exam.period+' مباشرة بدون نقل دروس.</div>';
-      }
-    } else {
-      h += '<div class="adm-bad">'+escH(r.reason||"")+'</div>';
-      h += '<div class="adm-list"><b>دروس يوم '+escH(DAYS[admPlan.day])+' لهذا الصف — اختر الدرس الذي يُحذف:</b></div>';
-      h += '<div class="adm-lessons">';
-      (r.options||[]).forEach(function(op){
-        h += '<button type="button" class="adm-lesson" onclick="admPickCancel(\''+escH(cls).replace(/'/g,"\\'")+'\','+op.period+')">'+
-             '<span>الحصة '+op.period+' — '+escH(op.subject||"")+'</span><small>'+escH(op.teacher||"")+'</small></button>';
-      });
       h += '</div>';
-    }
-    (r.warnings||[]).forEach(function(w){
-      h += '<div class="adm-warn">⚠ '+escH(w)+'</div>';
     });
     h += '</div>';
   });
   pv.innerHTML = h;
   if(ap){
     var base = examsBase();
-    var n = solvedCount;
-    if(n > 0 && base){
+    if(solvedCount > 0 && base){
       ap.disabled = false;
-      ap.textContent = "تطبيق الحلول الجاهزة (" + n + " صف)";
+      ap.textContent = "تطبيق الامتحانات الجاهزة (" + solvedCount + " صف)";
     } else {
       ap.disabled = true;
-      ap.textContent = n > 0 ? "الخدمة غير مضبوطة" : "لا يوجد حل جاهز";
+      ap.textContent = solvedCount > 0 ? "الخدمة غير مضبوطة" : "لا يوجد حل جاهز";
     }
   }
 }
 function admPickCancel(cls, period){
   admForced[cls] = period;
-  admPreview(cls, period);
+  admPreview();
 }
+
+/* ---------- التطبيق ---------- */
 function admApply(){
-  if(!admPlan || !admPlan.results) return;
+  ensureNotifPerm();
+  if(!admPlan || !admPlan.drafts) return;
   var base = examsBase();
   if(!base){ toast("خدمة الامتحانات غير مضبوطة"); return; }
-  var pin = ((document.getElementById("adm-pin") || {}).value || "").trim();
-  if(!pin){ toast("اكتب رمز الإدارة PIN"); return; }
-  meta.adminPin = pin; save(K_META, meta);
-  var solved = admPlan.classes.filter(function(c){ return admPlan.results[c] && admPlan.results[c].status === "solved"; });
-  if(!solved.length){ toast("لا يوجد حل جاهز للتطبيق"); return; }
-  var overrides = {classes: {}, teacherCells: {}};
-  var tids = {};
-  solved.forEach(function(cls){
-    var r = admPlan.results[cls];
-    var cells = {};
-    for(var p=1;p<=6;p++){
-      var cell = r.after[p];
-      var out = null;
-      if(cell){
-        out = {subj: cell.subj||"", teacherId: cell.teacherId||"", teacher: cell.teacher||""};
-        if(cell.tag) out.tag = cell.tag;
-        if(cell.from) out.from = cell.from;
-      }
-      cells[String(p)] = out;
-      if(cell && cell.teacherId) tids[cell.teacherId] = 1;
-      var b = r.before[p];
-      if(b && b.teacherId) tids[b.teacherId] = 1;
-    }
-    (r.cancelled || []).forEach(function(x){ if(x.teacherId) tids[x.teacherId] = 1; });
-    // دمج الدروس الملغاة من امتحانات سابقة لنفس اليوم/الصف (بدون تكرار الحصة)
-    var cancelByPeriod = {};
-    examsOnDate(admPlan.date).forEach(function(row){
-      var prev = (((row.overrides || {}).classes || {})[cls] || {}).cancelled || [];
-      prev.forEach(function(x){ if(x && (x.period | 0)) cancelByPeriod[x.period | 0] = x; });
-    });
-    (r.cancelled || []).forEach(function(x){ cancelByPeriod[x.period | 0] = x; });
-    var cancelledAll = Object.keys(cancelByPeriod).map(function(k){ return cancelByPeriod[k]; });
-    cancelledAll.sort(function(a, b){ return (a.period | 0) - (b.period | 0); });
-    overrides.classes[cls] = {cells: cells, cancelled: cancelledAll};
-  });
-  Object.keys(tids).forEach(function(tid){
-    var map = teacherDayFromClassGrid(admPlan.cg, tid);
-    var cells = {};
-    for(var p=1;p<=6;p++){
-      var c = map[p];
-      if(c){
-        var out = {cls: c.cls||"", subj: c.subj||"", teacherId: tid};
-        if(c.tag) out.tag = c.tag;
-        if(c.from) out.from = c.from;
+  if(!admPin){ toast("أدخل رمز الإدارة أولاً"); openAdmin(); return; }
+  var payloads = [];
+  var total = 0;
+  admPlan.drafts.forEach(function(dp){
+    var solved = dp.classes.filter(function(c){ return dp.results[c] && dp.results[c].status === "solved"; });
+    if(!solved.length) return;
+    var overrides = {classes: {}};
+    solved.forEach(function(cls){
+      var r = dp.results[cls];
+      var cells = {};
+      for(var p=1;p<=6;p++){
+        var cell = r.after[p];
+        var out = null;
+        if(cell){
+          out = {subj: cell.subj||"", teacherId: cell.teacherId||"", teacher: cell.teacher||""};
+          if(cell.tag) out.tag = cell.tag;
+          if(cell.from) out.from = cell.from;
+        }
         cells[String(p)] = out;
-      } else cells[String(p)] = null;
-    }
-    overrides.teacherCells[tid] = cells;
+      }
+      var cancelByPeriod = {};
+      examsOnDate(admPlan.date).forEach(function(row){
+        var prev = (((row.overrides || {}).classes || {})[cls] || {}).cancelled || [];
+        prev.forEach(function(x){ if(x && (x.period | 0)) cancelByPeriod[x.period | 0] = x; });
+      });
+      (r.cancelled || []).forEach(function(x){ cancelByPeriod[x.period | 0] = x; });
+      var cancelledAll = Object.keys(cancelByPeriod).map(function(k){ return cancelByPeriod[k]; });
+      cancelledAll.sort(function(a, b){ return (a.period | 0) - (b.period | 0); });
+      overrides.classes[cls] = {cells: cells, cancelled: cancelledAll};
+    });
+    payloads.push({date: admPlan.date, class_names: solved, period: dp.period, subject: dp.subject, overrides: overrides});
+    total += solved.length;
   });
-  var payload = {
-    date: admPlan.date,
-    class_names: solved,
-    period: admPlan.period,
-    subject: admPlan.subject,
-    overrides: overrides
-  };
+  if(!payloads.length){ toast("لا يوجد حل جاهز للتطبيق"); return; }
+  var body = JSON.stringify(payloads.length === 1 ? payloads[0] : {exams: payloads});
   admRenderPreview();
-  admWrite("POST", base + "/api/exams", JSON.stringify(payload), {type: "apply", count: solved.length});
+  admWrite("POST", base + "/api/exams", body, {type: "apply", count: total});
 }
 function admDelete(id){
   if(!confirm("حذف امتحان هذا اليوم وإرجاع الجدول لأصله؟")) return;
   var base = examsBase();
   if(!base){ toast("خدمة الامتحانات غير مضبوطة"); return; }
-  var pin = ((document.getElementById("adm-pin") || {}).value || meta.adminPin || "").trim();
-  if(!pin){ toast("اكتب رمز الإدارة PIN"); return; }
-  meta.adminPin = pin; save(K_META, meta);
+  if(!admPin){ toast("أدخل رمز الإدارة أولاً"); openAdmin(); return; }
   admWrite("DELETE", base + "/api/exams/" + encodeURIComponent(id), "", {type: "delete", id: id});
 }
 function admWrite(method, url, body, pending){
   window._admPending = pending;
-  var pin = (meta.adminPin || "").trim();
+  var pin = (admPin || "").trim();
   var headers = JSON.stringify({"X-Admin-Pin": pin});
   if(window.Native && Native.httpJson){
     try{
@@ -2438,19 +2790,19 @@ window.onAdmWrite = function(status, body){
     var j = null;
     try{ j = body ? JSON.parse(body) : null; }catch(e){}
     if(pending.type === "apply"){
-      if(j && j.exam){
-        var list = (examsCache.exams || []).filter(function(x){ return x.id !== j.exam.id; });
-        list.push(j.exam);
-        examsCache = {version: j.version || examsCache.version, exams: list, fetchedAt: Date.now()};
-        save(K_EXAMS, examsCache);
-      }
-      toast("تم تطبيق الحلول ✓ (" + (pending.count || 0) + " صف)");
-      admSelected = {}; admForced = {}; admPlan = null; admLastKey = "";
+      var created = (j && (j.exams || (j.exam ? [j.exam] : []))) || [];
+      var ids = {};
+      created.forEach(function(e){ if(e && e.id) ids[e.id] = 1; });
+      var list = (examsCache.exams || []).filter(function(x){ return !ids[x.id]; });
+      list = list.concat(created);
+      examsCache = {version: (j && j.version) || examsCache.version, exams: list, fetchedAt: Date.now()};
+      save(K_EXAMS, examsCache);
+      if(created.length) notifyExamChanges(created);
+      toast("تم تطبيق الامتحانات ✓ (" + (pending.count || 0) + " صف)");
+      admSelected = {}; admForced = {}; admDrafts = []; admPlan = null; admLastKey = "";
+      admRenderDrafts();
       admRenderClassChips();
-      var pv = document.getElementById("adm-preview");
-      if(pv) pv.innerHTML = "";
-      var ap = document.getElementById("adm-apply");
-      if(ap){ ap.disabled = true; ap.textContent = "تطبيق"; }
+      admRenderPreview();
       admRenderList();
       try{ render(); }catch(e){}
       fetchExamsNow(true);
@@ -2461,18 +2813,22 @@ window.onAdmWrite = function(status, body){
       save(K_EXAMS, examsCache);
       toast("تم حذف الامتحان وإرجاع الجدول الأصلي ✓");
       admPlan = null; admForced = {}; admLastKey = "";
-      var pv2 = document.getElementById("adm-preview");
-      if(pv2) pv2.innerHTML = "";
-      var ap2 = document.getElementById("adm-apply");
-      if(ap2){ ap2.disabled = true; ap2.textContent = "تطبيق"; }
+      admRenderPreview();
       admRenderList();
       try{ render(); }catch(e){}
       fetchExamsNow(true);
     }
     return;
   }
+  if(status === 401){
+    admUnlocked = false;
+    admPin = "";
+    toast("رمز الإدارة غير صحيح — أعد الدخول");
+    openAdmin();
+    return;
+  }
   var msg = "";
-  if(status === 401) msg = "رمز الإدارة PIN غير صحيح";
+  if(status === 429) msg = "محاولات كثيرة — انتظر دقيقة ثم حاول";
   else if(status === 503) msg = "خدمة الامتحانات غير مهيأة على السيرفر (EXAMS_ADMIN_PIN)";
   else if(status === 0) msg = "تعذر الاتصال بخدمة الامتحانات";
   else {

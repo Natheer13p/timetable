@@ -14,6 +14,7 @@ class ExamsApiTests(unittest.TestCase):
     def setUp(self):
         server.DB_PATH = os.path.join(_tmp, "exams.db")
         server.ADMIN_PIN = "secret-pin"
+        server.ADMIN_FAILS.clear()
         importlib.reload(server) if False else None
         # fresh tables
         server.init_db()
@@ -118,6 +119,93 @@ class ExamsApiTests(unittest.TestCase):
         pre2 = self.client.options("/api/exams/5")
         self.assertEqual(pre2.status_code, 204)
         self.assertIn("DELETE", pre2.headers.get("Access-Control-Allow-Methods", ""))
+
+    def test_verify_pin(self):
+        wrong = self.client.post("/api/admin/verify", headers={"X-Admin-Pin": "wrong"})
+        self.assertEqual(wrong.status_code, 401)
+        ok = self.client.post("/api/admin/verify", headers={"X-Admin-Pin": "secret-pin"})
+        self.assertEqual(ok.status_code, 200)
+        self.assertTrue(ok.get_json()["ok"])
+
+    def test_rate_limit_after_five_failures(self):
+        for _ in range(5):
+            r = self.client.post("/api/admin/verify", headers={"X-Admin-Pin": "wrong"})
+            self.assertEqual(r.status_code, 401)
+        blocked = self.client.post("/api/admin/verify", headers={"X-Admin-Pin": "wrong"})
+        self.assertEqual(blocked.status_code, 429)
+        # even the correct pin is blocked until the window passes
+        blocked2 = self.client.post("/api/admin/verify", headers={"X-Admin-Pin": "secret-pin"})
+        self.assertEqual(blocked2.status_code, 429)
+
+    def test_batch_create_and_delete_one_keeps_others(self):
+        batch = {
+            "exams": [
+                {
+                    "date": "2099-02-01",
+                    "class_names": ["الرابع العلمي أ"],
+                    "period": 1,
+                    "subject": "انكليزي",
+                    "overrides": {},
+                },
+                {
+                    "date": "2099-02-01",
+                    "class_names": ["الخامس العلمي أ"],
+                    "period": 2,
+                    "subject": "رياضيات",
+                    "overrides": {},
+                },
+                {
+                    "date": "2099-02-01",
+                    "class_names": ["السادس الأدبي"],
+                    "period": 3,
+                    "subject": "عربي",
+                    "overrides": {},
+                },
+            ]
+        }
+        created = self.client.post(
+            "/api/exams", json=batch, headers={"X-Admin-Pin": "secret-pin"}
+        )
+        self.assertEqual(created.status_code, 201)
+        body = created.get_json()
+        self.assertEqual(len(body["exams"]), 3)
+        self.assertNotIn("exam", body)
+        first_id = body["exams"][0]["id"]
+        listing = self.client.get("/api/exams").get_json()
+        self.assertEqual(len(listing["exams"]), 3)
+        deleted = self.client.delete(
+            "/api/exams/%d" % first_id, headers={"X-Admin-Pin": "secret-pin"}
+        )
+        self.assertEqual(deleted.status_code, 200)
+        after = self.client.get("/api/exams").get_json()["exams"]
+        self.assertEqual(len(after), 2)
+        self.assertNotIn(first_id, [e["id"] for e in after])
+
+    def test_batch_rejects_duplicate_class_and_more_than_three(self):
+        dup = {
+            "exams": [
+                {"date": "2099-02-02", "class_names": ["أ"], "period": 1, "subject": "x"},
+                {"date": "2099-02-02", "class_names": ["أ"], "period": 2, "subject": "y"},
+            ]
+        }
+        self.assertEqual(
+            self.client.post(
+                "/api/exams", json=dup, headers={"X-Admin-Pin": "secret-pin"}
+            ).status_code,
+            400,
+        )
+        many = {
+            "exams": [
+                {"date": "2099-02-02", "class_names": [str(i)], "period": 1, "subject": "x"}
+                for i in range(4)
+            ]
+        }
+        self.assertEqual(
+            self.client.post(
+                "/api/exams", json=many, headers={"X-Admin-Pin": "secret-pin"}
+            ).status_code,
+            400,
+        )
 
     def test_validation(self):
         bad = self.client.post(

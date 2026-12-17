@@ -304,6 +304,8 @@ class Bridge(private val a: Activity, private val w: WebView) {
     @JavascriptInterface
     fun test() = testAlert("تجربة: الدرس الأول بعد خمس دقائق، الصف الرابع ب", "warn")
     @JavascriptInterface
+    fun notifyChange(t: String) = testAlert(t, "change")
+    @JavascriptInterface
     fun testAlert(t: String, k: String) {
         try {
             a.startForegroundService(

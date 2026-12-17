@@ -106,6 +106,7 @@ class AlarmReceiver : BroadcastReceiver() {
         fun titleFor(kind: String): String = when (kind) {
             "warn" -> "⏰ تنبيه قبل الحصة"
             "end" -> "✅ انتهت الفترة"
+            "change" -> "📢 تغيير بالجدول"
             else -> "⏰ بدأت الحصة"
         }
 
