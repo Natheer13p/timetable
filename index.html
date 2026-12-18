@@ -430,7 +430,7 @@ td.day .ovd{display:block;font-size:7px;font-weight:700;opacity:.85;direction:lt
   <div class="sheet-box">
     <h3>🔒 رمز الإدارة</h3>
     <p class="hint">صفحة تحديد امتحان اليوم للإدارة فقط — أدخل الرمز للمتابعة.</p>
-    <div class="field"><label>الرمز</label><input type="password" id="adm-auth-pin" placeholder="رمز الإدارة" autocomplete="off" onkeydown="if(event.key==='Enter')admVerifyPin()"></div>
+    <div class="field"><label>الرمز</label><input type="text" id="adm-auth-pin" placeholder="رمز الإدارة" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" style="text-align:center;letter-spacing:6px;font-size:18px" onkeydown="if(event.key==='Enter')admVerifyPin()"></div>
     <div id="adm-auth-err" class="adm-bad" style="display:none"></div>
     <div class="actions">
       <button class="btn ghost" onclick="closeSheet('sheet-admin-auth')">إلغاء</button>
@@ -2019,6 +2019,7 @@ window.onAppResume = function(){ examsSync(false); };
 document.addEventListener("visibilitychange", function(){ if(!document.hidden) examsSync(false); });
 
 /* ================== الإدارة: امتحان ليوم معين ================== */
+var ADMIN_PIN = "612466";
 var admPin = "";
 var admUnlocked = false;
 var admDeleteId = 0;
@@ -2114,12 +2115,22 @@ function solveClassPlan(cg, cls, period, subject, forcedCancelPeriod){
     if(cell.from) it.from = cell.from;
     return it;
   }
+  /* مادة الامتحان لا تتكرر في نفس اليوم:
+     درسها الموجود بحصة الامتحان يُستبدل بالامتحان مباشرة (بدون نقل وسجل)،
+     وأي درس آخر لنفس المادة بحصة ثانية يُحذف ويُسجَّل «يغطيه الامتحان». */
+  var absorbed = [];
   var pool = [];
   for(var q=1;q<=6;q++){
     if(q === period) continue;
-    if(before[q]) pool.push(poolItem(before[q], q));
+    var bq = before[q];
+    if(!bq) continue;
+    if(bq.tag !== "exam" && sameSubject(bq.subj, subject)){
+      absorbed.push({period:q, subject:bq.subj||"", teacherId:bq.teacherId||"", teacher:bq.teacher||"", absorbed:true});
+      continue;
+    }
+    pool.push(poolItem(bq, q));
   }
-  if(origAtP) pool.push(poolItem(origAtP, period));
+  if(origAtP && (origAtP.tag === "exam" || !sameSubject(origAtP.subj, subject))) pool.push(poolItem(origAtP, period));
 
   function busy(tid, slot){
     if(!tid) return false;
@@ -2185,6 +2196,7 @@ function solveClassPlan(cg, cls, period, subject, forcedCancelPeriod){
       tag: "exam"
     };
     var moves = [], cancelled = [];
+    absorbed.forEach(function(x){ cancelled.push(clone(x)); });
     if(sol.cancelled){
       cancelled.push({period: sol.cancelled.origPeriod, subject: sol.cancelled.subj||"", teacherId: sol.cancelled.teacherId||"", teacher: sol.cancelled.teacher||""});
     }
@@ -2214,30 +2226,31 @@ function solveClassPlan(cg, cls, period, subject, forcedCancelPeriod){
   }
   if(forcedCancelPeriod){
     var forced = tryCancel(forcedCancelPeriod);
-    if(forced) return buildSolved(forced);
-  } else {
-    var direct = tryCancel(null);
-    if(direct) return buildSolved(direct);
-    var art = pool.filter(function(l){ return isArtSubject(l.subj); });
-    for(var a=0;a<art.length;a++){
-      var tryArt = tryCancel(art[a].origPeriod);
-      if(tryArt) return buildSolved(tryArt);
-    }
-    var sport = pool.filter(function(l){ return isSportSubject(l.subj); });
-    for(var sp=0;sp<sport.length;sp++){
-      var trySport = tryCancel(sport[sp].origPeriod);
-      if(trySport) return buildSolved(trySport);
-    }
-    var sameSub = pool.filter(function(l){ return sameSubject(l.subj, subject); });
-    for(var sm=0;sm<sameSub.length;sm++){
-      var trySame = tryCancel(sameSub[sm].origPeriod);
-      if(trySame) return buildSolved(trySame);
-    }
+    /* لا نقبل حلاً بلا سجل إلغاء (الدرس المختار لم يعد ضمن القائمة — مثلاً غطاه الامتحان) */
+    if(forced && forced.cancelled) return buildSolved(forced);
   }
+  var direct = tryCancel(null);
+  if(direct) return buildSolved(direct);
+  var art = pool.filter(function(l){ return isArtSubject(l.subj); });
+  for(var a=0;a<art.length;a++){
+    var tryArt = tryCancel(art[a].origPeriod);
+    if(tryArt) return buildSolved(tryArt);
+  }
+  var sport = pool.filter(function(l){ return isSportSubject(l.subj); });
+  for(var sp=0;sp<sport.length;sp++){
+    var trySport = tryCancel(sport[sp].origPeriod);
+    if(trySport) return buildSolved(trySport);
+  }
+  var sameSub = pool.filter(function(l){ return sameSubject(l.subj, subject); });
+  for(var sm=0;sm<sameSub.length;sm++){
+    var trySame = tryCancel(sameSub[sm].origPeriod);
+    if(trySame) return buildSolved(trySame);
+  }
+  /* الخيارات تُبنى من الدروس الفعلية غير المغطاة بالامتحان فقط */
   var options = [];
-  for(var op=1;op<=6;op++){
-    if(before[op]) options.push({period: op, subject: before[op].subj||"", teacherId: before[op].teacherId||"", teacher: before[op].teacher||""});
-  }
+  pool.slice().sort(function(a,b){ return a.origPeriod - b.origPeriod; }).forEach(function(l){
+    options.push({period: l.origPeriod, subject: l.subj||"", teacherId: l.teacherId||"", teacher: l.teacher||""});
+  });
   var reason;
   if(forcedCancelPeriod){
     reason = "حتى بعد حذف الدرس المختار ما لكيت ترتيب بدون تعارض مدرس — اختر درساً آخر من دروس اليوم.";
@@ -2432,25 +2445,14 @@ function admVerifyPin(){
   var el = document.getElementById("adm-auth-pin");
   var pin = ((el || {}).value || "").trim();
   if(!pin){ admAuthErr("اكتب رمز الإدارة"); return; }
-  var base = examsBase();
-  if(!base){ admAuthErr("خدمة الامتحانات غير مضبوطة"); return; }
   admAuthErr("");
-  var url = base + "/api/admin/verify";
-  var headers = JSON.stringify({"X-Admin-Pin": pin});
-  window._admVerifyPin = pin;
-  if(window.Native && Native.httpJson){
-    try{
-      if(Native.httpJson("POST", url, headers, "", "onAdmVerify") === false) window.onAdmVerify(0, "");
-    }catch(e){ window.onAdmVerify(0, ""); }
-    return;
-  }
-  if(window.fetch){
-    fetch(url, {method:"POST", headers:{"Content-Type":"application/json", "X-Admin-Pin":pin}}).then(function(r){
-      return r.text().then(function(t){ window.onAdmVerify(r.status, t); });
-    }).catch(function(){ window.onAdmVerify(0, ""); });
-    return;
-  }
-  window.onAdmVerify(0, "");
+  /* تحقق محلي داخل التطبيق — يفتح صفحة الإدارة حتى بدون إنترنت */
+  if(pin !== ADMIN_PIN){ admAuthErr("رمز الإدارة غير صحيح"); return; }
+  admPin = pin;
+  admUnlocked = true;
+  closeSheet("sheet-admin-auth");
+  openSheet("sheet-admin");
+  admInit();
 }
 window.onAdmVerify = function(status, body){
   var pin = window._admVerifyPin || "";
@@ -2695,7 +2697,7 @@ function admRenderPreview(){
         if((r.cancelled || []).length){
           h += '<div class="adm-list"><b style="color:var(--bad)">الحصص الملغاة:</b><br>';
           r.cancelled.forEach(function(x){
-            h += '• '+escH(x.subject||"")+(x.teacher?' ('+escH(x.teacher)+')':'')+' — الحصة '+x.period+'<br>';
+            h += '• '+escH(x.subject||"")+(x.teacher?' ('+escH(x.teacher)+')':'')+' — الحصة '+x.period+(x.absorbed?' — يغطيه الامتحان':'')+'<br>';
           });
           h += '</div>';
         }
@@ -2719,12 +2721,27 @@ function admRenderPreview(){
   pv.innerHTML = h;
   if(ap){
     var base = examsBase();
-    if(solvedCount > 0 && base){
+    /* لا تطبيق جزئي: الامتحان لازم يشمل كل الصفوف المختارة بنفس الحصة */
+    var totalClasses = 0, allSolved = true;
+    (admPlan.drafts || []).forEach(function(dp){
+      (dp.classes || []).forEach(function(cn){
+        totalClasses++;
+        var rr = dp.results[cn];
+        if(!rr || rr.status !== "solved") allSolved = false;
+      });
+    });
+    if(!base){
+      ap.disabled = true;
+      ap.textContent = "الخدمة غير مضبوطة";
+    } else if(totalClasses && allSolved){
       ap.disabled = false;
-      ap.textContent = "تطبيق الامتحانات الجاهزة (" + solvedCount + " صف)";
+      ap.textContent = "تطبيق الامتحانات (" + totalClasses + " صف)";
+    } else if(solvedCount > 0){
+      ap.disabled = true;
+      ap.textContent = "غير جاهز — " + (totalClasses - solvedCount) + " صف يحتاج اختيار درس للحذف";
     } else {
       ap.disabled = true;
-      ap.textContent = solvedCount > 0 ? "الخدمة غير مضبوطة" : "لا يوجد حل جاهز";
+      ap.textContent = "لا يوجد حل جاهز";
     }
   }
 }

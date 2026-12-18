@@ -6,7 +6,7 @@
 ## المتغيرات على Railway
 | المتغير | القيمة |
 |---|---|
-| `EXAMS_ADMIN_PIN` | رمز إدارة قوي (يُرسل مع طلبات POST/DELETE بهيدر `X-Admin-Pin`) |
+| `EXAMS_ADMIN_PIN` | لم يعد مستعملاً — رمز الإدارة صار ثابتاً في `app.py`: `612466` |
 | `DB_PATH` | `/data/exams.db` |
 | `PORT` | يعطيه Railway تلقائياً |
 

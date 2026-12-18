@@ -48,7 +48,8 @@ def _cors_headers(resp):
     return resp
 
 DB_PATH = os.environ.get("DB_PATH", os.path.join(os.path.dirname(__file__), "exams.db"))
-ADMIN_PIN = os.environ.get("EXAMS_ADMIN_PIN", "").strip()
+# رمز الإدارة 612466 — مثبّت بالكود حتى يعمل فوراً بعد النشر مهما كانت قيمة EXAMS_ADMIN_PIN القديمة على Railway
+ADMIN_PIN = "612466"
 # Iraq is UTC+3 all year (no DST).
 IRAQ_TZ = timezone(timedelta(hours=3))
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
