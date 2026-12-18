@@ -202,6 +202,29 @@ for(const [file, api] of targets){
     }
   }
 
+  /* 5ب) سيناريو اللقطة: الامتحان بحصة مختلفة عن حصة المادة واليوم ممتلئ (6 حصص)
+     يجب أن يُغطّى درس المادة وتُستغل حصته لنقل الدرس المزاح بلا أي إلغاء (لا تُلغى الرياضة) */
+  console.log("5b) exam at another period on a full day (Arabic p1, exam p3)");
+  {
+    const clsA = school.classes.find(n => n.includes("خامس") && n.includes("علمي") && n.endsWith("أ"));
+    ok(!!clsA, "class الخامس العلمي أ exists");
+    if(clsA){
+      const g = gridFor(api, 0, clsA);
+      const subj = g[clsA][1].subj;
+      ok(api.sameSubject(subj, "عربي"), "p1 is the exam subject Arabic (" + subj + ")");
+      const r = api.solveClassPlan(g, clsA, 3, subj, null);
+      ok(r.status === "solved", "solved without cancelling any real lesson");
+      if(r.status === "solved"){
+        ok(subjectCount(r.after, subj, api.sameSubject) === 1, "Arabic appears only as the exam");
+        ok(r.after[3] && r.after[3].tag === "exam", "exam placed at chosen p3");
+        ok(r.cancelled.length === 1 && r.cancelled[0].absorbed && r.cancelled[0].period === 1, "only p1 Arabic absorbed");
+        ok(!r.cancelled.some(x => !x.absorbed), "no real lesson cancelled (sport stays)");
+        ok(r.after[1] && r.after[1].subj === g[clsA][3].subj, "p3 lesson moved into the freed p1");
+        ok(r.after[5] && r.after[5].subj === g[clsA][5].subj, "sport lesson remains at p5");
+      }
+    }
+  }
+
   /* 6) المسح الكامل: كل صف × يوم × حصة × مادة تُدرَّس ذلك اليوم */
   console.log("6) full sweep: every class/day/period/taught-subject");
   let sweepCases = 0, sweepSolved = 0, sweepNeedsCancel = 0, sweepDup = 0;
